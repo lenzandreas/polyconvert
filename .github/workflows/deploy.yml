@@ -2,7 +2,9 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    # The repository's default branch is the claude/* branch; GitHub Pages only
+    # accepts deployments from the default branch unless the environment allows others.
+    branches: [main, claude/serene-turing-vt1f8r]
   workflow_dispatch:
 
 permissions:
