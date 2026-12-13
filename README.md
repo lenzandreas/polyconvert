@@ -5,7 +5,8 @@ A private file converter that runs entirely in the browser. Files are never uplo
 ## Features
 
 - Drag and drop (anywhere on the page), file picker, or paste from the clipboard
-- Batch conversion with a per-file target, "convert all to …", and ZIP download
+- Batch conversion with a per-file target and "convert all to …"
+- Save each file, everything as a ZIP, or (in Chrome and Edge) write everything straight into a folder you pick. Existing files are never overwritten.
 - Settings: image quality, resize (percent or width/height), video quality, audio bitrate, trim audio/video, and PDF render resolution
 - English and German UI, dark and light mode
 - Heavy libraries load only when needed (the ffmpeg engine, ~31 MB, loads on first audio/video use)

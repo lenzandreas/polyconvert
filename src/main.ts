@@ -315,7 +315,68 @@ async function runItem(item: Item) {
   updateRow(item);
 }
 
-/* ------------------------------------------------------------ downloads */
+/* ------------------------------------------------------------ saving */
+
+let toastTimer = 0;
+function toast(msg: string, error = false) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.toggle('error', error);
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => (el.hidden = true), 5000);
+}
+
+/** File System Access API (Chrome, Edge, Opera): write outputs straight into a folder the user picks. */
+type DirPicker = (opts?: { mode?: 'read' | 'readwrite'; id?: string }) => Promise<FileSystemDirectoryHandle>;
+const showDirectoryPicker = (window as unknown as { showDirectoryPicker?: DirPicker }).showDirectoryPicker;
+
+async function uniqueName(dir: FileSystemDirectoryHandle, name: string, taken: Set<string>) {
+  const exists = async (n: string) => {
+    if (taken.has(n)) return true;
+    try {
+      await dir.getFileHandle(n);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  let candidate = name;
+  for (let i = 1; await exists(candidate); i++) candidate = name.replace(/(\.[^.]+)?$/, ` (${i})$1`);
+  taken.add(candidate);
+  return candidate;
+}
+
+async function saveAllToFolder() {
+  if (!showDirectoryPicker) return;
+  const outputs = items.filter((i) => i.status === 'done').flatMap((i) => i.outputs);
+  if (!outputs.length) return;
+  let dir: FileSystemDirectoryHandle;
+  try {
+    dir = await showDirectoryPicker({ mode: 'readwrite', id: 'polyconvert-output' });
+  } catch (e) {
+    if ((e as Error).name !== 'AbortError') toast(t('folderError', { msg: (e as Error).message }), true);
+    return;
+  }
+  const btn = $<HTMLButtonElement>('#save-folder');
+  btn.disabled = true;
+  try {
+    const taken = new Set<string>();
+    for (const out of outputs) {
+      // Never overwrite existing files: add " (1)", " (2)", … instead.
+      const name = await uniqueName(dir, out.name, taken);
+      const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
+      await writable.write(out.blob);
+      await writable.close();
+    }
+    toast(dir.name ? t('savedToFolder', { n: outputs.length, dir: dir.name }) : t('savedFiles', { n: outputs.length }));
+  } catch (e) {
+    toast(t('folderError', { msg: (e as Error).message }), true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 
 function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -368,7 +429,10 @@ function refreshChrome() {
   workspace.hidden = items.length === 0;
   document.body.classList.toggle('has-files', items.length > 0);
   $('#file-count').textContent = items.length ? `(${items.length})` : '';
-  $<HTMLButtonElement>('#download-all').disabled = !items.some((i) => i.status === 'done');
+  const anyDone = items.some((i) => i.status === 'done');
+  $<HTMLButtonElement>('#download-all').disabled = !anyDone;
+  $<HTMLButtonElement>('#save-folder').disabled = !anyDone;
+  $('#save-folder').hidden = !showDirectoryPicker;
   $<HTMLButtonElement>('#convert-all').disabled = !items.some((i) => i.to && (i.status === 'idle' || i.status === 'error'));
 
   // bulk target: union of all reachable targets
@@ -562,6 +626,7 @@ function bindChrome() {
   });
   $('#convert-all').addEventListener('click', () => enqueue(items.filter((i) => i.status === 'idle' || i.status === 'error')));
   $('#download-all').addEventListener('click', () => void downloadAll());
+  $('#save-folder').addEventListener('click', () => void saveAllToFolder());
   $('#clear-all').addEventListener('click', () => {
     [...items].forEach((i) => {
       if (i.status !== 'working') removeItem(i);

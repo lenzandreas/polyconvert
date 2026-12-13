@@ -63,6 +63,7 @@
             </label>
             <button type="button" class="btn primary" id="convert-all" data-i18n="convertAll"></button>
             <button type="button" class="btn" id="download-all" data-i18n="downloadAll" disabled></button>
+            <button type="button" class="btn" id="save-folder" data-i18n="saveToFolder" disabled hidden></button>
             <button type="button" class="btn ghost" id="clear-all" data-i18n="clear"></button>
           </div>
         </div>
@@ -164,6 +165,8 @@
   <footer class="wrap footer">
     <span data-i18n="footer"></span>
   </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <div class="drag-overlay" id="drag-overlay"><div><span data-i18n="dropTitle"></span></div></div>
 
