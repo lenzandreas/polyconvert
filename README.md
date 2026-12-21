@@ -1,6 +1,6 @@
 # PolyConvert
 
-A private file converter that runs entirely in the browser. Files are never uploaded: every conversion happens locally with JavaScript and WebAssembly.
+A private file converter and media editor that runs entirely in the browser. Files are never uploaded: every conversion and edit happens locally with JavaScript and WebAssembly.
 
 ## Features
 
@@ -9,7 +9,34 @@ A private file converter that runs entirely in the browser. Files are never uplo
 - Save each file, everything as a ZIP, or (in Chrome and Edge) write everything straight into a folder you pick. Existing files are never overwritten.
 - Settings: image quality, resize (percent or width/height), video quality, audio bitrate, trim audio/video, and PDF render resolution
 - English and German UI, dark and light mode
-- Heavy libraries load only when needed (the ffmpeg engine, ~31 MB, loads on first audio/video use)
+- Heavy libraries load only when needed (the ffmpeg engine, ~31 MB, loads on first audio/video use; the editors load when first opened)
+
+## Editing
+
+Image, audio and video rows have an **Edit** button. Edits are stored as a non-destructive recipe and applied when the file is converted, so editing and converting happen in one step (choose the same format to keep it). Everything is undoable (Ctrl+Z / Ctrl+Shift+Z).
+
+**Images**
+- Crop with free or fixed aspect ratios (1:1, 4:3, 3:2, 16:9, 9:16, 4:5, 2:3, original), rotate, flip, straighten
+- Exposure, brightness, contrast, saturation, warmth, hue, sharpen, blur, vignette
+- Looks: grayscale, sepia, warm, cool, vivid, noir, fade, vintage, invert
+- Draw and annotate: pen, highlighter, arrow, line, rectangle, ellipse, text, plus pixelate and blur areas to redact details; erase single shapes
+- Hold-to-compare with the original
+
+**Audio**
+- Waveform with zoom, selection and playback (only the kept audio is played, with fades and volume)
+- Trim, cut out any number of sections
+- Multi-cut: split one file into several in a single edit, by hand, at silences (optionally removing them), every N seconds or into N equal parts. Each part can be named or left out and becomes its own file (with track numbers)
+- Fade in/out (per part), volume, loudness normalization, speed (pitch kept), reverse, mono/stereo
+
+**Video**
+- Timeline with thumbnails and trim handles, frame stepping, I / O keys
+- Crop with aspect ratios, rotate, flip
+- Colour: exposure, brightness, contrast, saturation, warmth, hue, looks
+- Speed, fade in/out, volume or remove audio
+- Save the current frame as an image (added to the file list)
+- Formats the browser cannot play (AVI, WMV, FLV, …) get a low-resolution preview made with ffmpeg; the export still uses the original
+
+Notes: image editing uses the first frame of animated GIFs. Video previews of colour are a close approximation of the ffmpeg result.
 
 ## Supported conversions
 
