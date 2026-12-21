@@ -1,6 +1,7 @@
 import type { Converter, Options, OutFile } from '../types';
 import { ConvertError } from '../types';
 import { baseName } from '../formats';
+import { renderImageEdit } from '../editor/imageOps';
 
 const INPUTS = ['png', 'jpg', 'webp', 'avif', 'gif', 'bmp', 'ico', 'tiff', 'svg', 'heic'];
 const OUTPUTS = ['png', 'jpg', 'webp', 'avif', 'gif', 'bmp', 'ico', 'tiff', 'pdf'];
@@ -323,9 +324,16 @@ export const imageConverter: Converter = {
   targets(from) {
     return INPUTS.includes(from) ? OUTPUTS : [];
   },
-  async convert(file, from, to, o, progress) {
+  async convert(file, from, to, o, progress, edit) {
+    if (edit && edit.kind !== 'image') throw new ConvertError('These edits do not apply to images.');
     progress(0.1);
-    const src = await decodeImage(file, from);
+    let src: Drawable = await decodeImage(file, from);
+    if (edit) {
+      progress(0.25);
+      const decoded = src;
+      src = renderImageEdit(decoded, edit);
+      if ('close' in decoded && typeof decoded.close === 'function') decoded.close();
+    }
     progress(0.4);
     const [w, h] = targetSize(src.width, src.height, o);
     const c = toCanvas(src, w, h);

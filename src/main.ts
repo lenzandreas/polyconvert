@@ -5,6 +5,10 @@ import { CATEGORIES, FORMATS, detectFormat, fmt, extOf } from './formats';
 import { converterFor, targetsFor, usesMediaEngine } from './converters';
 import { setEngineDownloadListener } from './converters/media';
 import { getLang, setLang, t, type Key, type Lang } from './i18n';
+import type { EditRecipe } from './editor/recipe';
+import { audioParts } from './editor/recipe';
+import { editorKind, openEditor } from './editor';
+import { et } from './editor/strings';
 
 /* ------------------------------------------------------------ state */
 
@@ -21,6 +25,8 @@ interface Item {
   error: string;
   row: HTMLLIElement;
   thumbUrl?: string;
+  edit?: EditRecipe;
+  editThumbUrl?: string;
 }
 
 const items: Item[] = [];
@@ -132,7 +138,12 @@ function buildRow(item: Item): HTMLLIElement {
 
   const arrow = h('span', { class: 'arrow', 'aria-hidden': 'true' }, '→');
   const progress = h('div', { class: 'progress' }, h('div', { class: 'bar' }));
-  li.append(thumb, info, arrow, sel, action, remove, progress);
+  const editBtn = h('button', { type: 'button', class: 'btn small ghost edit-btn' });
+  editBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="m14 7 3 3"/></svg>';
+  editBtn.append(h('span', { class: 'edit-label' }));
+  editBtn.onclick = () => void editItem(item);
+  if (!editorKind(item.from?.category)) editBtn.hidden = true;
+  li.append(thumb, info, editBtn, arrow, sel, action, remove, progress);
   return li;
 }
 
@@ -162,7 +173,16 @@ function updateRow(item: Item) {
       if (Math.abs(diff) >= 1 && diff > -1000) metaText += ` (${diff > 0 ? t('smaller', { p: diff }) : t('larger', { p: -diff })})`;
     }
   }
-  meta.textContent = metaText;
+  meta.replaceChildren(metaText);
+  if (item.edit) {
+    const parts = item.edit.kind === 'audio' ? audioParts(item.edit).filter((p) => !p.skip).length : 1;
+    meta.prepend(h('span', { class: 'edited-badge' }, parts > 1 ? `${et('edited')} · ${t('outputs', { n: parts })}` : et('edited')), ' ');
+  }
+  const editBtn = li.querySelector<HTMLButtonElement>('.edit-btn')!;
+  editBtn.disabled = item.status === 'working' || item.status === 'queued';
+  editBtn.title = et('edit');
+  editBtn.querySelector('.edit-label')!.textContent = et('edit');
+  li.classList.toggle('edited', !!item.edit);
 
   // target select
   const targets = item.from ? targetsFor(item.from.id) : [];
@@ -214,9 +234,54 @@ function updateRow(item: Item) {
   }
 }
 
+/* ------------------------------------------------------------ editing */
+
+let editorOpen = false;
+async function editItem(item: Item) {
+  const kind = editorKind(item.from?.category);
+  if (!kind || !item.from || editorOpen) return;
+  editorOpen = true;
+  try {
+    await openEditor(kind, {
+      file: item.file,
+      from: item.from.id,
+      edit: item.edit,
+      apply(edit, thumb) {
+        item.edit = edit;
+        if (item.status === 'done' || item.status === 'error') resetItem(item);
+        setEditThumb(item, edit ? thumb : undefined);
+        updateRow(item);
+        refreshChrome();
+      },
+      addFile: (f) => addFiles([f], false),
+      toast: (msg) => toast(msg),
+    });
+  } catch (e) {
+    console.error(e);
+    toast(et('loadFailed', { msg: (e as Error).message }), true);
+  } finally {
+    editorOpen = false;
+  }
+}
+
+function setEditThumb(item: Item, thumb: Blob | undefined) {
+  if (item.editThumbUrl) URL.revokeObjectURL(item.editThumbUrl);
+  item.editThumbUrl = thumb ? URL.createObjectURL(thumb) : undefined;
+  const box = item.row.querySelector<HTMLElement>('.thumb')!;
+  let img = box.querySelector('img');
+  if (!img && item.editThumbUrl) {
+    img = h('img', { alt: '' });
+    box.replaceChildren(img);
+  }
+  if (img) {
+    if (item.editThumbUrl || item.thumbUrl) img.src = item.editThumbUrl ?? item.thumbUrl!;
+    else box.replaceChildren(h('span', {}, (extOf(item.file.name) || '?').slice(0, 4).toUpperCase()));
+  }
+}
+
 /* ------------------------------------------------------------ add / remove */
 
-function addFiles(files: FileList | File[]) {
+function addFiles(files: FileList | File[], scroll = true) {
   const arr = Array.from(files).filter((f) => f.size > 0 || f.type);
   if (!arr.length) return;
   const bulk = bulkSelect.value;
@@ -231,7 +296,7 @@ function addFiles(files: FileList | File[]) {
     updateRow(item);
   }
   refreshChrome();
-  workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (scroll) workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function removeItem(item: Item) {
@@ -242,6 +307,7 @@ function removeItem(item: Item) {
   if (qi >= 0) queue.splice(qi, 1);
   item.row.remove();
   if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
+  if (item.editThumbUrl) URL.revokeObjectURL(item.editThumbUrl);
   refreshChrome();
 }
 
@@ -301,7 +367,7 @@ async function runItem(item: Item) {
         lastPaint = now;
         updateRow(item);
       }
-    });
+    }, item.edit);
     item.status = 'done';
     item.progress = 1;
   } catch (e) {
@@ -433,6 +499,7 @@ function refreshChrome() {
   $<HTMLButtonElement>('#download-all').disabled = !anyDone;
   $<HTMLButtonElement>('#save-folder').disabled = !anyDone;
   $('#save-folder').hidden = !showDirectoryPicker;
+  $('#edit-hint').hidden = !items.some((i) => editorKind(i.from?.category)) || items.some((i) => i.edit);
   $<HTMLButtonElement>('#convert-all').disabled = !items.some((i) => i.to && (i.status === 'idle' || i.status === 'error'));
 
   // bulk target: union of all reachable targets

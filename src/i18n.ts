@@ -1,11 +1,11 @@
 export type Lang = 'en' | 'de';
 
 const en = {
-  tagline: 'Convert files right in your browser. Nothing is uploaded.',
+  tagline: 'Convert and edit files right in your browser. Nothing is uploaded.',
   dropTitle: 'Drop files here',
   dropOr: 'or',
   browse: 'choose files',
-  dropHint: 'Images, documents, spreadsheets, audio and video. As many as you like.',
+  dropHint: 'Images, documents, spreadsheets, audio and video. As many as you like. Edit images, audio and video before converting.',
   privacy: '100% local: your files never leave this device.',
   files: 'Files',
   convertAllTo: 'Convert all to',
@@ -49,7 +49,7 @@ const en = {
   trim: 'Trim audio / video',
   trimStart: 'Start',
   trimEnd: 'End',
-  trimHint: 'Seconds or mm:ss. Leave empty to keep the whole clip.',
+  trimHint: 'Seconds or mm:ss. Leave empty to keep the whole clip. Edited files use the trim from the editor.',
   pdfDpi: 'PDF → image resolution',
   supported: 'Supported formats',
   cat_image: 'Images',
@@ -68,19 +68,20 @@ const en = {
   footer: 'PolyConvert runs entirely in your browser. No uploads, no tracking.',
   howTitle: 'How it works',
   how1: 'Add files by dropping them or choosing them.',
-  how2: 'Pick a target format for each file, or for all at once.',
+  how2: 'Pick a target format. Optionally open the editor to crop, adjust, draw, trim, cut or split.',
   how3: 'Convert, then save each file, everything as a ZIP, or straight into a folder.',
   noTargets: 'No conversion available',
   sameFormatHint: '(re-encode)',
+  editHint: 'Tip: use “Edit” on an image, audio or video file to crop, adjust, draw, trim, cut or split it. Choose the same format to keep it.',
   noSettings: 'The selected conversions have no adjustable settings.',
 };
 
 const de: typeof en = {
-  tagline: 'Dateien direkt im Browser umwandeln. Es wird nichts hochgeladen.',
+  tagline: 'Dateien direkt im Browser umwandeln und bearbeiten. Es wird nichts hochgeladen.',
   dropTitle: 'Dateien hierher ziehen',
   dropOr: 'oder',
   browse: 'Dateien auswählen',
-  dropHint: 'Bilder, Dokumente, Tabellen, Audio und Video. So viele Sie möchten.',
+  dropHint: 'Bilder, Dokumente, Tabellen, Audio und Video. So viele Sie möchten. Bilder, Audio und Video lassen sich vorher bearbeiten.',
   privacy: '100 % lokal: Ihre Dateien verlassen dieses Gerät nie.',
   files: 'Dateien',
   convertAllTo: 'Alle umwandeln in',
@@ -124,7 +125,7 @@ const de: typeof en = {
   trim: 'Audio / Video zuschneiden',
   trimStart: 'Start',
   trimEnd: 'Ende',
-  trimHint: 'Sekunden oder mm:ss. Leer lassen für den ganzen Clip.',
+  trimHint: 'Sekunden oder mm:ss. Leer lassen für den ganzen Clip. Bearbeitete Dateien nutzen den Schnitt aus dem Editor.',
   pdfDpi: 'Auflösung PDF → Bild',
   supported: 'Unterstützte Formate',
   cat_image: 'Bilder',
@@ -143,10 +144,11 @@ const de: typeof en = {
   footer: 'PolyConvert läuft vollständig in Ihrem Browser. Keine Uploads, kein Tracking.',
   howTitle: 'So funktioniert es',
   how1: 'Dateien hineinziehen oder auswählen.',
-  how2: 'Zielformat pro Datei oder für alle auf einmal wählen.',
+  how2: 'Zielformat wählen. Optional im Editor zuschneiden, anpassen, zeichnen, kürzen, schneiden oder teilen.',
   how3: 'Umwandeln und einzeln, als ZIP oder direkt in einen Ordner speichern.',
   noTargets: 'Keine Umwandlung verfügbar',
   sameFormatHint: '(neu kodieren)',
+  editHint: 'Tipp: Mit „Bearbeiten“ lassen sich Bilder, Audio und Video zuschneiden, anpassen, bemalen, kürzen, schneiden oder teilen. Dasselbe Format wählen, um es beizubehalten.',
   noSettings: 'Für die gewählten Umwandlungen gibt es keine Einstellungen.',
 };
 

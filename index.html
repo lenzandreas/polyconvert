@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Convert images, documents, spreadsheets, audio and video locally in your browser. No uploads." />
+  <meta name="description" content="Convert and edit images, documents, spreadsheets, audio and video locally in your browser. No uploads." />
   <meta name="color-scheme" content="light dark" />
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-  <title>PolyConvert: private file converter</title>
+  <title>PolyConvert: private file converter &amp; editor</title>
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     (function () {
@@ -68,6 +68,7 @@
           </div>
         </div>
         <ul class="file-list" id="file-list"></ul>
+        <p class="edit-hint muted small" id="edit-hint" data-i18n="editHint" hidden></p>
       </section>
 
       <aside class="panel settings" id="settings">
