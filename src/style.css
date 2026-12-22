@@ -71,6 +71,8 @@ svg { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; 
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
+.moved { margin: 0; padding: 10px 20px; text-align: center; font-size: 0.92rem; background: var(--accent-soft); }
+.moved a { color: var(--accent-strong); font-weight: 650; white-space: nowrap; text-underline-offset: 3px; }
 .topbar-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; color: var(--text); text-decoration: none; letter-spacing: -0.01em; }
 .logo { width: 30px; height: 30px; stroke: none; }

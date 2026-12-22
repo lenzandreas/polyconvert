@@ -1,6 +1,8 @@
 export type Lang = 'en' | 'de';
 
 const en = {
+  moved: 'PolyConvert is now part of PolyTool, which also has PDF tools, text recognition and more.',
+  movedLink: 'Open PolyTool',
   tagline: 'Convert and edit files right in your browser. Nothing is uploaded.',
   dropTitle: 'Drop files here',
   dropOr: 'or',
@@ -77,6 +79,8 @@ const en = {
 };
 
 const de: typeof en = {
+  moved: 'PolyConvert ist jetzt Teil von PolyTool, mit zusätzlichen PDF-Werkzeugen, Texterkennung und mehr.',
+  movedLink: 'PolyTool öffnen',
   tagline: 'Dateien direkt im Browser umwandeln und bearbeiten. Es wird nichts hochgeladen.',
   dropTitle: 'Dateien hierher ziehen',
   dropOr: 'oder',

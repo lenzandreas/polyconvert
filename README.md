@@ -1,5 +1,8 @@
 # PolyConvert
 
+> **PolyConvert is now part of [PolyTool](https://lenzandreas.github.io/polytool/)**, which also has PDF tools,
+> text recognition and more ([source code](https://github.com/lenzandreas/polytool)).
+
 A private file converter and media editor that runs entirely in the browser. Files are never uploaded: every conversion and edit happens locally with JavaScript and WebAssembly.
 
 ## Features
